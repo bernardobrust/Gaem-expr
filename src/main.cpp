@@ -1,10 +1,13 @@
 #include <print>
 
+#include "utility/macros.hpp"
+
 auto
 main
-() -> int
+() -> s32
 {
-  std::print ("Hello!\n");
+  s64 sza {GIGABYTE (4)};
+  std::print ("Hello! 4gb is {} bytes\n", sza);
 
   return 0;
 }
