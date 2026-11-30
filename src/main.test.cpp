@@ -17,7 +17,6 @@ auto
 main
 () -> s32
 {
-  // We'll or the rs latter
   s32 r = test_dyn_arr();
   r |= test_arena();
 

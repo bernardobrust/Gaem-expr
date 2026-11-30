@@ -8,8 +8,6 @@
 
 #pragma once
 
-#include <stdint.h>
-
 // Static is confusing
 #define local static inline
 #define persist static
