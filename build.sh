@@ -1,4 +1,7 @@
 #!/bin/bash
 
+set -e
+
 # Main entry point
+mkdir -p build/
 g++ --std=c++26 -fcontracts -fconcepts -O0 -ggdb -Wall -Wextra -Isrc src/main.cpp -o build/game

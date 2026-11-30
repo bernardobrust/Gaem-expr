@@ -37,7 +37,7 @@ dyn_arr_shrink_to_power_of_2
     return;
 
   if (new_cap == 0) {
-    free(xs.data);
+    ::free(xs.data);
     xs.data = nullptr;
     xs.cap = 0;
     return;
@@ -75,7 +75,7 @@ free
 (DynArr<T>& xs) -> void
 {
   assert(xs.data != nullptr);
-  free(xs.data);
+  ::free(xs.data);
   xs = {};
 }
 
