@@ -43,6 +43,16 @@ test_dyn_arr
   astf_assert_equal(4, xs.len);
   astf_assert_equal(20, xs[2]);
 
+  ds::dyn_arr::insert(xs, 77, xs.len);
+
+  astf_assert_equal(5, xs.len);
+  astf_assert_equal(77, xs[4]);
+
+  ds::dyn_arr::remove(xs, xs.len - 1);
+
+  astf_assert_equal(4, xs.len);
+  astf_assert_equal(40, xs[3]);
+
   astf::retrieve_results();
 
   astf::start_test_suite("pop and shrink");
@@ -62,6 +72,53 @@ test_dyn_arr
   astf_assert_equal(2, xs.len);
   astf_assert_equal(next_power_of_2(xs.len), xs.cap);
   astf_assert_true(xs.cap >= xs.len);
+
+  astf::retrieve_results();
+
+  astf::start_test_suite("push aliased across growth");
+
+  ds::dyn_arr::DynArr<s32> alias_xs = ds::dyn_arr::init<s32>(1);
+  ds::dyn_arr::push(alias_xs, 123);
+  ds::dyn_arr::push(alias_xs, alias_xs[0]);
+
+  astf_assert_equal(2, alias_xs.len);
+  astf_assert_equal(123, alias_xs[0]);
+  astf_assert_equal(123, alias_xs[1]);
+
+  ds::dyn_arr::free(alias_xs);
+
+  astf::retrieve_results();
+
+  astf::start_test_suite("shrink helper branches");
+
+  ds::dyn_arr::DynArr<s32> shrink_xs = ds::dyn_arr::init<s32>(4);
+  ds::dyn_arr::push(shrink_xs, 1);
+  ds::dyn_arr::push(shrink_xs, 2);
+  ds::dyn_arr::push(shrink_xs, 3);
+  ds::dyn_arr::push(shrink_xs, 4);
+
+  ds::dyn_arr::pop(shrink_xs, true);
+
+  astf_assert_equal(3, shrink_xs.len);
+  astf_assert_equal(4, shrink_xs.cap);
+
+  s32 popped = ds::dyn_arr::pop_with_return(shrink_xs, true);
+
+  astf_assert_equal(3, popped);
+  astf_assert_equal(2, shrink_xs.len);
+  astf_assert_equal(2, shrink_xs.cap);
+
+  ds::dyn_arr::pop(shrink_xs, true);
+
+  astf_assert_equal(1, shrink_xs.len);
+  astf_assert_equal(1, shrink_xs.cap);
+
+  popped = ds::dyn_arr::pop_with_return(shrink_xs, true);
+
+  astf_assert_equal(1, popped);
+  astf_assert_equal(0, shrink_xs.len);
+  astf_assert_equal(0, shrink_xs.cap);
+  astf_assert_null(shrink_xs.data);
 
   astf::retrieve_results();
 

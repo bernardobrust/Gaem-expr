@@ -1,5 +1,7 @@
 /*
  * Standard Dynamic Array data structure
+ *
+ * Optional parameters like growth and shrink have default values
  */
 
 namespace ds::dyn_arr
@@ -22,6 +24,7 @@ struct DynArr
 };
 
 // Helpers
+// Shrink to power of 2 garants good cache alignment in the common case
 template<SimpleType T>
 local
 auto
@@ -31,7 +34,7 @@ dyn_arr_shrink_to_power_of_2
   assert(xs.len >= 0);
   assert(xs.cap >= xs.len);
 
-  s64 new_cap = next_power_of_2(xs.len);
+  s64 new_cap = xs.len == 0 ? 0 : next_power_of_2(xs.len);
 
   if (new_cap == xs.cap)
     return;
@@ -169,6 +172,7 @@ pop_with_return
   return value;
 }
 
+// Out-of-order removal
 template<SimpleType T>
 auto
 remove

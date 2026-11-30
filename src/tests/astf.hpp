@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstring>
 #include <type_traits>
+#include <utility>
 
 namespace astf
 {
@@ -50,9 +51,9 @@ struct Context
   bool group_active = false;
 };
 
-global Context context{};
+inline Context context{};
 
-global auto start_testing() -> void
+inline auto start_testing() -> void
 {
   context.fully_passed_groups = 0;
   context.partially_failed_groups = 0;
@@ -61,7 +62,7 @@ global auto start_testing() -> void
   std::printf("%s=== Starting Testing ===\n", output_info);
 }
 
-global auto stop_testing() -> void
+inline auto stop_testing() -> void
 {
   if (!context.testing_active) return;
   std::printf("%s\n=== Testing Results ===\n", output_info);
@@ -71,7 +72,7 @@ global auto stop_testing() -> void
   context.testing_active = false;
 }
 
-global auto start_group(const char* name) -> void
+inline auto start_group(const char* name) -> void
 {
   context.group_name = name;
   context.fully_passed_suites = 0;
@@ -81,7 +82,7 @@ global auto start_group(const char* name) -> void
   std::printf("%s\n=== Starting Group: %s ===\n", output_info, name);
 }
 
-global auto end_group() -> void
+inline auto end_group() -> void
 {
   if (!context.group_active) return;
   std::printf("%s\n=== Results for Group: %s ===\n", output_info, context.group_name);
@@ -99,7 +100,7 @@ global auto end_group() -> void
   context.group_active = false;
 }
 
-global auto start_test_suite(const char* name) -> void
+inline auto start_test_suite(const char* name) -> void
 {
   context.test_suite_name = name;
   context.passed = 0;
@@ -107,7 +108,7 @@ global auto start_test_suite(const char* name) -> void
   std::printf("%s\n--- Starting Suite: %s ---\n", output_info, name);
 }
 
-global auto retrieve_results() -> bool
+inline auto retrieve_results() -> bool
 {
   std::printf("%s--- Results for %s ---\n", output_info, context.test_suite_name);
   std::printf("%sPassed: %u\n", output_pass, context.passed);
@@ -121,13 +122,15 @@ global auto retrieve_results() -> bool
 }
 
 template<typename A, typename B>
-global auto assert_equal(const A& expected, const B& actual, const char* file, int line) -> void
+inline auto assert_equal(const A& expected, const B& actual, const char* file, int line) -> void
 {
   bool equal;
   if constexpr (std::is_convertible_v<A, const char*> && std::is_convertible_v<B, const char*>) {
     const char* lhs = expected;
     const char* rhs = actual;
     equal = lhs && rhs ? std::strcmp(lhs, rhs) == 0 : lhs == rhs;
+  } else if constexpr (std::is_integral_v<A> && std::is_integral_v<B>) {
+    equal = std::cmp_equal(expected, actual);
   } else {
     equal = expected == actual;
   }
@@ -139,35 +142,35 @@ global auto assert_equal(const A& expected, const B& actual, const char* file, i
 }
 
 template<typename T>
-global auto assert_true(T&& condition, const char* file, int line) -> void
+inline auto assert_true(T&& condition, const char* file, int line) -> void
 {
   if (static_cast<bool>(condition)) ++context.passed;
   else { std::printf("%s[FAILED] %s:%d\n%sExpected true\n\n%s", output_fail, file, line, output_warn, output_normal); ++context.failed; }
 }
 
 template<typename T>
-global auto assert_false(T&& condition, const char* file, int line) -> void
+inline auto assert_false(T&& condition, const char* file, int line) -> void
 {
   if (!static_cast<bool>(condition)) ++context.passed;
   else { std::printf("%s[FAILED] %s:%d\n%sExpected false\n\n%s", output_fail, file, line, output_warn, output_normal); ++context.failed; }
 }
 
 template<typename A, typename B, typename E>
-global auto assert_approx(A expected, B actual, E epsilon, const char* file, int line) -> void
+inline auto assert_approx(A expected, B actual, E epsilon, const char* file, int line) -> void
 {
   if (std::fabs(expected - actual) < epsilon) ++context.passed;
   else { std::printf("%s[FAILED] %s:%d\n%sExpected %.9g but got %.9g (epsilon %.9g)\n\n%s", output_fail, file, line, output_warn,
                      (double)expected, (double)actual, (double)epsilon, output_normal); ++context.failed; }
 }
 
-global auto assert_not_null(const void* pointer, const char* file, int line) -> void
+inline auto assert_not_null(const void* pointer, const char* file, int line) -> void
 {
   if (pointer) ++context.passed;
   else { std::printf("%s[FAILED] %s:%d\n%sExpected a non-null pointer\n\n%s", output_fail, file, line, output_warn, output_normal); ++context.failed; }
 }
 
 template<typename T, typename L, typename H>
-global auto assert_range(T value, L minimum, H maximum, const char* file, int line) -> void
+inline auto assert_range(T value, L minimum, H maximum, const char* file, int line) -> void
 {
   if (value >= minimum && value <= maximum) ++context.passed;
   else { std::printf("%s[FAILED] %s:%d\n%sValue is outside the expected range\n\n%s", output_fail, file, line, output_warn, output_normal); ++context.failed; }
