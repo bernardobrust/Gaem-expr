@@ -17,8 +17,8 @@ struct DynArr
   auto
   operator[]
   (s64 index) -> T&
+  pre(index >= 0 && index < len)
   {
-    assert(index >= 0 && index < len);
     return data[index];
   }
 };
@@ -30,10 +30,9 @@ local
 auto
 dyn_arr_shrink_to_power_of_2
 (DynArr<T>& xs) -> void
+pre(xs.len >= 0)
+pre(xs.cap >= xs.len)
 {
-  assert(xs.len >= 0);
-  assert(xs.cap >= xs.len);
-
   s64 new_cap = xs.len == 0 ? 0 : next_power_of_2(xs.len);
 
   if (new_cap == xs.cap)
@@ -59,9 +58,8 @@ template<SimpleType T>
 auto
 init
 (s64 initial_cap) -> DynArr<T>
+pre(initial_cap >= 1)
 {
-  assert(initial_cap >= 1);
-
   T* data = (T*)malloc(sizeof(T) * initial_cap);
   assert(data != nullptr);
 
@@ -76,8 +74,8 @@ template<SimpleType T>
 auto
 free
 (DynArr<T>& xs) -> void
+pre(xs.data != nullptr)
 {
-  assert(xs.data != nullptr);
   ::free(xs.data);
   xs = {};
 }
@@ -86,10 +84,9 @@ template<SimpleType T>
 auto
 push
 (DynArr<T>& xs, const T& elem, f32 growth_factor = 2.0f) -> void
+pre(xs.data != nullptr)
+pre(growth_factor > 1.0f)
 {
-  assert(xs.data != nullptr);
-  assert(growth_factor > 1.0f);
-
   // Preserve elem in case it aliases an existing array element
   T value = elem;
 
@@ -113,11 +110,10 @@ template<SimpleType T>
 auto
 insert
 (DynArr<T>& xs, const T& elem, s64 where, f32 growth_factor = 2.0f) -> void
+pre(xs.data != nullptr)
+pre(where >= 0 && where <= xs.len)
+pre(growth_factor > 1.0f)
 {
-  assert(xs.data != nullptr);
-  assert(where >= 0 && where <= xs.len);
-  assert(growth_factor > 1.0f);
-
   // Preserve elem in case it aliases an existing array element
   T value = elem;
 
@@ -145,10 +141,9 @@ template<SimpleType T>
 auto
 pop
 (DynArr<T>& xs, bool shrink = false) -> void
+pre(xs.data != nullptr)
+pre(xs.len > 0)
 {
-  assert(xs.data != nullptr);
-  assert(xs.len > 0);
-
   --xs.len;
 
   if (shrink)
@@ -160,10 +155,9 @@ template<SimpleType T>
 auto
 pop_with_return
 (DynArr<T>& xs, bool shrink = false) -> T
+pre(xs.data != nullptr)
+pre(xs.len > 0)
 {
-  assert(xs.data != nullptr);
-  assert(xs.len > 0);
-
   T value = xs.data[--xs.len];
 
   if (shrink)
@@ -177,10 +171,9 @@ template<SimpleType T>
 auto
 remove
 (DynArr<T>& xs, s64 where) -> void
+pre(xs.data != nullptr)
+pre(where >= 0 && where < xs.len)
 {
-  assert(xs.data != nullptr);
-  assert(where >= 0 && where < xs.len);
-
   xs.data[where] = xs.data[--xs.len];
 }
 

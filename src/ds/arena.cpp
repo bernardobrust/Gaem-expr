@@ -24,10 +24,9 @@ struct Arena
 auto
 init
 (u64 cap) -> Arena
+pre(cap > 0)
+pre(cap <= std::numeric_limits<size_t>::max())
 {
-  assert(cap > 0);
-  assert(cap <= std::numeric_limits<size_t>::max());
-
   ubyte* memory = (ubyte*)std::malloc((size_t)cap);
   assert(memory != nullptr);
 
@@ -41,6 +40,7 @@ init
 auto
 release
 (Arena& arena) -> void
+pre(arena.memory != nullptr)
 {
   std::free(arena.memory);
   arena = {};
@@ -50,12 +50,11 @@ release
 auto
 alloc
 (Arena& arena, u64 size, u64 alignment) -> void*
+pre(arena.memory != nullptr)
+pre(size > 0)
+pre(alignment > 0 && (alignment & (alignment - 1)) == 0)
+pre(arena.used <= arena.cap)
 {
-  assert(arena.memory != nullptr);
-  assert(size > 0);
-  assert(alignment > 0 && (alignment & (alignment - 1)) == 0);
-  assert(arena.used <= arena.cap);
-
   uintptr_t base = (uintptr_t)arena.memory;
   assert(base <= UINTPTR_MAX - arena.used);
 
