@@ -15,7 +15,11 @@
 #include "ds/arena.cpp"
 #include "platform/platform.cpp"
 
-global u32 image_buffer[640 * 320]{};
+#define WIDTH 1920
+#define HEIGHT 1080
+#define MAX_ITERATIONS 100
+
+global u32 image_buffer[WIDTH * HEIGHT]{};
 
 auto
 main
@@ -24,7 +28,7 @@ main
   platform::State state{};
   if (!platform::create_window(
         state, "Gaem-expr", CW_USEDEFAULT, CW_USEDEFAULT,
-        640, 320, image_buffer))
+        WIDTH, HEIGHT, image_buffer))
     return 1;
 
   platform::Event event{};
@@ -54,6 +58,38 @@ main
 
       if (escape_pressed)
         break;
+    }
+
+    f32 scale = 4.0f / WIDTH;
+
+    for (s32 y{0}; y < HEIGHT; ++y) {
+      s32 offset = y * WIDTH;
+
+      for (s32 x{0}; x < WIDTH; ++x) {
+        f32 cx = (x - WIDTH / 2.0f) * scale - 0.5f,
+            cy = (y - HEIGHT / 2.0f) * scale;
+
+        f32 zx = 0.0f, zy = 0.0f;
+
+        s32 iterations = 0;
+
+        while (zx * zx + zy * zy <= 4.0f &&
+              iterations < MAX_ITERATIONS) {
+          f32 new_zx = zx * zx - zy * zy + cx;
+          zy = 2.0f * zx * zy + cy, zx = new_zx;
+
+          ++iterations;
+        }
+
+        if (iterations == MAX_ITERATIONS)
+          image_buffer[offset + x] = 0x000000FF;
+        else {
+          u32 color = (iterations * 255) / MAX_ITERATIONS;
+
+          image_buffer[offset + x] =
+              (color << 24) | (color << 16) | (color << 8) | 0xFF;
+        }
+      }
     }
 
     if (escape_pressed) {
