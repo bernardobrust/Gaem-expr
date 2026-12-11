@@ -9,3 +9,5 @@ Languages:
 - Slang Shaders;
 
 > Note: There's not much of a plan here, I'm just going
+
+> Note2: If compiling with MinGW on linux, use static linking and run with wine
