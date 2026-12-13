@@ -14,6 +14,7 @@
 #include "ds/dyn_arr.cpp"
 #include "ds/arena.cpp"
 #include "platform/platform.cpp"
+#include "platform/vulkan.cpp"
 
 #define WIDTH 1920
 #define HEIGHT 1080
@@ -25,6 +26,9 @@ auto
 main
 () -> s32
 {
+  if (!platform::vulkan::print_gpu())
+    return 1;
+
   platform::State state{};
   if (!platform::create_window(
         state, "Gaem-expr", CW_USEDEFAULT, CW_USEDEFAULT,
